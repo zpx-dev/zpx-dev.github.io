@@ -756,7 +756,7 @@ footer {
   <div class="hero-text animate-in">
     <div class="hero-number" aria-label="627 thousand requests per second"><span class="hero-counter" data-target="627">0</span>K<span class="unit">req/s</span></div>
     <h1>The fast<br><span class="thin">reverse proxy.</span></h1>
-    <p class="sub">Written in Zig. No garbage collector, no runtime overhead. HTTP/2 frontends, kTLS offload, ACME certificates, hot reload, Docker discovery. One binary.</p>
+    <p class="sub">Written in Zig. No garbage collector, no runtime overhead. HTTP/2 frontends, kTLS offload, ACME certificates, hot reload, Docker discovery, TCP and UDP routers, Kubernetes Gateway API. One binary.</p>
     <div class="hero-actions">
       <a href="docs/#quickstart" class="btn-primary">Get started</a>
       <a href="#performance" class="btn-secondary">See benchmarks</a>
@@ -880,18 +880,20 @@ footer {
     <div class="feat"><div class="feat-name">kTLS Offload</div><div class="feat-desc">Cipher keys pushed to kernel after handshake. Encrypt/decrypt in kernel space, zero userspace copies.</div></div>
     <div class="feat"><div class="feat-name">Load Balancing</div><div class="feat-desc">round_robin, least_conn, least_latency, consistent_hash, peak_ewma, p2c.</div></div>
     <div class="feat"><div class="feat-name">Health Checks &amp; Circuit Breakers</div><div class="feat-desc">Automatic backend health polling. Per-backend circuit breaker with configurable threshold and half-open recovery.</div></div>
-    <div class="feat"><div class="feat-name">ACME Certificates</div><div class="feat-desc">Automatic provisioning and renewal. HTTP-01 and DNS-01 with 90+ providers. Multi-cert SNI.</div></div>
-    <div class="feat"><div class="feat-name">Hot Reload</div><div class="feat-desc">SIGHUP reloads routes, services, pools, rate limiters, allowlists, and TLS certs atomically.</div></div>
+    <div class="feat"><div class="feat-name">ACME Certificates</div><div class="feat-desc">Automatic provisioning and renewal via acme.sh. DNS-01 challenges, wildcard certificates, multi-cert SNI.</div></div>
+    <div class="feat"><div class="feat-name">Hot Reload</div><div class="feat-desc">SIGHUP reloads routes, services, pools, rate limiters, allowlists and certificates atomically. An invalid configuration is rejected whole.</div></div>
     <div class="feat"><div class="feat-name">Docker Discovery</div><div class="feat-desc">Auto-discover containers via Docker socket labels with live event streaming.</div></div>
-    <div class="feat"><div class="feat-name">TLS Passthrough</div><div class="feat-desc">Forward raw TLS to backends without terminating. Route by SNI peek.</div></div>
+    <div class="feat"><div class="feat-name">TCP &amp; UDP Routers</div><div class="feat-desc">Relay raw TCP and UDP. TLS connections routed by the SNI in the ClientHello, passed through or terminated, with PROXY protocol v2.</div></div>
+    <div class="feat"><div class="feat-name">Kubernetes Gateway API</div><div class="feat-desc">zpx is its own Gateway API controller: HTTPRoute and TCPRoute, certificates from Secrets, ReferenceGrant, route status.</div></div>
     <div class="feat"><div class="feat-name">WebSocket Proxy</div><div class="feat-desc">Transparent upgrade and bidirectional proxying with origin filtering.</div></div>
     <div class="feat"><div class="feat-name">Canary Deployments</div><div class="feat-desc">Route a percentage of traffic to a canary service. Configurable per-route.</div></div>
-    <div class="feat"><div class="feat-name">Request Mirroring</div><div class="feat-desc">Fire-and-forget traffic mirroring with percentage-based sampling.</div></div>
     <div class="feat"><div class="feat-name">Compression</div><div class="feat-desc">Brotli, zstd, and gzip with Accept-Encoding q-value negotiation. gzip by ISA-L and zlib-ng, vendored.</div></div>
     <div class="feat"><div class="feat-name">Rate Limiting</div><div class="feat-desc">Per-route token-bucket by client IP. Per-IP connection limits across all listeners.</div></div>
     <div class="feat"><div class="feat-name">Forward Auth</div><div class="feat-desc">Delegate authentication to an external service before proxying.</div></div>
     <div class="feat"><div class="feat-name">Prometheus Metrics</div><div class="feat-desc">Per-service counters, latency histograms, backend health, process and system stats.</div></div>
     <div class="feat"><div class="feat-name">Admin Dashboard</div><div class="feat-desc">Real-time metrics with WebSocket push. Request rate, latency percentiles, backend health.</div></div>
+    <div class="feat"><div class="feat-name">gRPC</div><div class="feat-desc">HTTP/2 end to end to h2c backends. Trailers pass through, gRPC is never compressed, long-lived streams are not cut as slow.</div></div>
+    <div class="feat"><div class="feat-name">Config Validation</div><div class="feat-desc">zpx validate refuses what a start refuses and names unknown keys, so a bad config never reaches a reload.</div></div>
     <div class="feat"><div class="feat-name">Smart Routing</div><div class="feat-desc">Host + path with specificity scoring, weights, listener filtering, POSIX regex, HSTS, CORS.</div></div>
   </div>
 </section>
