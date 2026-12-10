@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>zpx — The fast reverse proxy</title>
-<meta name="description" content="zpx is a reverse proxy written in Zig. 647K req/s over HTTP/2 and TLS: 25% ahead of HAProxy, 32% ahead of nginx, 3.9x Traefik, 6x Caddy. kTLS offload, ACME, hot reload, Docker discovery.">
+<meta name="description" content="zpx is a reverse proxy written in Zig. 627K req/s over HTTP/2 and TLS: 18% ahead of HAProxy, 32% ahead of nginx, 3.6x Traefik, 5.8x Caddy. kTLS offload, ACME, hot reload, Docker discovery, TCP and UDP routers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#08090c">
 <meta property="og:title" content="zpx — The fast reverse proxy">
-<meta property="og:description" content="Written in Zig. 647K req/s over HTTP/2 and TLS: 25% ahead of HAProxy, 3.9x Traefik, 6x Caddy. kTLS, ACME, hot reload. One binary.">
+<meta property="og:description" content="Written in Zig. 627K req/s over HTTP/2 and TLS: 18% ahead of HAProxy, 3.6x Traefik, 5.8x Caddy. kTLS, ACME, hot reload. One binary.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zpx-dev.github.io">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="zpx — The fast reverse proxy">
-<meta name="twitter:description" content="Written in Zig. 647K req/s over HTTP/2 and TLS: 25% ahead of HAProxy, 3.9x Traefik, 6x Caddy. One binary, zero runtime deps.">
+<meta name="twitter:description" content="Written in Zig. 627K req/s over HTTP/2 and TLS: 18% ahead of HAProxy, 3.6x Traefik, 5.8x Caddy. One binary, zero runtime deps.">
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -574,6 +574,10 @@ body::after {
 .cmp-table .proxy-dot.nginx { background: var(--pink); }
 .cmp-table .proxy-dot.traefik { background: var(--purple); }
 .cmp-table .proxy-dot.caddy { background: var(--cyan); }
+.cmp-table .proxy-dot.envoy { background: var(--red); }
+.cmp-table .proxy-dot.direct { background: var(--text-tertiary); }
+.cmp-table tr.direct td { opacity: 0.6; }
+.cmp-sub { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; margin: 4rem 0 0.5rem; text-align: center; }
 
 .cmp-table .num {
   font-family: var(--mono);
@@ -750,7 +754,7 @@ footer {
 <!-- Hero -->
 <section class="hero" aria-label="Introduction">
   <div class="hero-text animate-in">
-    <div class="hero-number" aria-label="647 thousand requests per second"><span class="hero-counter" data-target="647">0</span>K<span class="unit">req/s</span></div>
+    <div class="hero-number" aria-label="627 thousand requests per second"><span class="hero-counter" data-target="627">0</span>K<span class="unit">req/s</span></div>
     <h1>The fast<br><span class="thin">reverse proxy.</span></h1>
     <p class="sub">Written in Zig. No garbage collector, no runtime overhead. HTTP/2 frontends, kTLS offload, ACME certificates, hot reload, Docker discovery. One binary.</p>
     <div class="hero-actions">
@@ -762,41 +766,41 @@ footer {
     <div class="bench-title">req/s · HTTP/2 over TLS · 4KB response</div>
     <div class="bench-row">
       <span class="bench-label">zpx</span>
-      <div class="bench-bar-wrap"><div class="bench-bar zpx" data-width="100" role="img" aria-label="zpx: 647K requests per second"></div></div>
-      <span class="bench-val highlight">647K</span>
+      <div class="bench-bar-wrap"><div class="bench-bar zpx" data-width="100" role="img" aria-label="zpx: 627K requests per second"></div></div>
+      <span class="bench-val highlight">627K</span>
     </div>
     <div class="bench-row">
       <span class="bench-label haproxy">HAProxy</span>
-      <div class="bench-bar-wrap"><div class="bench-bar haproxy" data-width="80" role="img" aria-label="HAProxy: 517K requests per second"></div></div>
-      <span class="bench-val">517K</span>
+      <div class="bench-bar-wrap"><div class="bench-bar haproxy" data-width="85" role="img" aria-label="HAProxy: 533K requests per second"></div></div>
+      <span class="bench-val">533K</span>
     </div>
     <div class="bench-row">
       <span class="bench-label nginx">nginx</span>
-      <div class="bench-bar-wrap"><div class="bench-bar nginx" data-width="76" role="img" aria-label="nginx: 490K requests per second"></div></div>
-      <span class="bench-val">490K</span>
+      <div class="bench-bar-wrap"><div class="bench-bar nginx" data-width="76" role="img" aria-label="nginx: 475K requests per second"></div></div>
+      <span class="bench-val">475K</span>
     </div>
     <div class="bench-row">
       <span class="bench-label traefik">Traefik</span>
-      <div class="bench-bar-wrap"><div class="bench-bar traefik" data-width="26" role="img" aria-label="Traefik: 167K requests per second"></div></div>
-      <span class="bench-val">167K</span>
+      <div class="bench-bar-wrap"><div class="bench-bar traefik" data-width="28" role="img" aria-label="Traefik: 176K requests per second"></div></div>
+      <span class="bench-val">176K</span>
     </div>
     <div class="bench-row">
       <span class="bench-label caddy">Caddy</span>
-      <div class="bench-bar-wrap"><div class="bench-bar caddy" data-width="17" role="img" aria-label="Caddy: 108K requests per second"></div></div>
-      <span class="bench-val">108K</span>
+      <div class="bench-bar-wrap"><div class="bench-bar caddy" data-width="17" role="img" aria-label="Caddy: 109K requests per second"></div></div>
+      <span class="bench-val">109K</span>
     </div>
-    <div class="bench-footnote">h2load, TLS 1.3, Ryzen 9 7950X, 32 workers/threads, 3 backends, least_conn. All native, same machine. Median of 3 runs of 5M requests, 1 Dec 2026.</div>
+    <div class="bench-footnote">h2load, TLS 1.3, Ryzen 9 7950X, 32 workers/threads, 3 backends, least_conn. All native, same machine. Median of 3 runs of 5M requests, 10 Dec 2026.</div>
   </div>
 </section>
 
 <!-- Ticker -->
 <div class="ticker animate-in delay-3" role="complementary" aria-label="Key metrics">
   <div class="tick">
-    <div class="tick-val">647K <span class="unit">req/s</span></div>
+    <div class="tick-val">627K <span class="unit">req/s</span></div>
     <div class="tick-label">HTTP/2 over TLS</div>
   </div>
   <div class="tick">
-    <div class="tick-val">3.9<span class="unit">&times;</span></div>
+    <div class="tick-val">3.6<span class="unit">&times;</span></div>
     <div class="tick-label">vs. Traefik</div>
   </div>
   <div class="tick">
@@ -804,8 +808,8 @@ footer {
     <div class="tick-label">in 765M requests</div>
   </div>
   <div class="tick">
-    <div class="tick-val">27 <span class="unit">MB</span></div>
-    <div class="tick-label">Binary (6 MB stripped)</div>
+    <div class="tick-val">38 <span class="unit">MB</span></div>
+    <div class="tick-label">Binary (7.6 MB stripped)</div>
   </div>
   <div class="tick">
     <div class="tick-val">0 <span class="unit">deps</span></div>
@@ -910,42 +914,94 @@ footer {
       <tbody>
         <tr>
           <td><span class="proxy-name"><span class="proxy-dot zpx"></span>zpx</span></td>
-          <td><span class="num fast">647K</span></td>
-          <td><span class="num fast">352K</span></td>
-          <td><span class="num fast">442K</span></td>
-          <td><span class="num fast">232K</span></td>
+          <td><span class="num fast">627K</span></td>
+          <td><span class="num fast">338K</span></td>
+          <td><span class="num">426K</span></td>
+          <td><span class="num fast">227K</span></td>
         </tr>
         <tr>
           <td><span class="proxy-name"><span class="proxy-dot haproxy"></span>HAProxy</span></td>
-          <td><span class="num">517K</span></td>
+          <td><span class="num">533K</span></td>
           <td><span class="na" aria-label="Not supported">-</span></td>
-          <td><span class="num fast">443K</span></td>
+          <td><span class="num fast">462K</span></td>
           <td><span class="na" aria-label="Not supported">-</span></td>
         </tr>
         <tr>
           <td><span class="proxy-name"><span class="proxy-dot nginx"></span>nginx</span></td>
-          <td><span class="num">490K</span></td>
+          <td><span class="num">475K</span></td>
           <td><span class="na" aria-label="Not supported">-</span></td>
-          <td><span class="num">304K</span></td>
+          <td><span class="num">299K</span></td>
           <td><span class="na" aria-label="Not supported">-</span></td>
         </tr>
         <tr>
           <td><span class="proxy-name"><span class="proxy-dot traefik"></span>Traefik</span></td>
-          <td><span class="num">167K</span></td>
-          <td><span class="num">99K</span></td>
-          <td><span class="num">151K</span></td>
-          <td><span class="num">52K</span></td>
+          <td><span class="num">176K</span></td>
+          <td><span class="num">102K</span></td>
+          <td><span class="num">152K</span></td>
+          <td><span class="num">53K</span></td>
         </tr>
         <tr>
           <td><span class="proxy-name"><span class="proxy-dot caddy"></span>Caddy</span></td>
-          <td><span class="num">108K</span></td>
+          <td><span class="num">109K</span></td>
           <td><span class="num">66K</span></td>
-          <td><span class="num">63K</span></td>
+          <td><span class="num">62K</span></td>
           <td><span class="na" aria-label="Not supported">-</span></td>
         </tr>
       </tbody>
     </table>
-    <p class="cmp-note">Without compression zpx serves 25% more than HAProxy and 32% more than nginx. With gzip zpx and HAProxy are level, and zpx's answer is smaller (1.85 KB against 2.59 KB). Median of 3 runs of 5 million requests each, 1 December 2026, against HAProxy 3.4.9, nginx 1.30.8, Traefik 3.8.0 and Caddy 2.11.9; none of the 765 million requests failed. The load generator shares the machine with the proxy, so read this as a comparison, not as a capacity figure. All eight workloads and the CPU per request are in the <a href="docs/#performance">documentation</a>.</p>
+    <p class="cmp-note">Without compression zpx serves 18% more than HAProxy and 32% more than nginx. With gzip HAProxy serves 8% more, but its answer is 54% larger (2.84 KB against 1.85 KB). Median of 3 runs of 5 million requests each, 10 December 2026, against HAProxy 3.5.0, nginx 1.30.9, Traefik 3.8.1 and Caddy 2.11.9; none of the 765 million requests failed. The load generator shares the machine with the proxy, so read this as a comparison, not as a capacity figure. All eight workloads, the CPU per request and the bytes per gzip answer are in the <a href="docs/#-performance">documentation</a>.</p>
+
+    <h3 class="cmp-sub">TCP and UDP relay</h3>
+    <p class="section-sub">Same machine, same sitting. Plain TCP and UDP relayed to a local backend; Envoy 1.40.2 with 32 worker threads. Direct is the same test with no proxy in between.</p>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th scope="col">Proxy</th>
+          <th scope="col">TCP connections/s</th>
+          <th scope="col">TCP stream</th>
+          <th scope="col">UDP replies/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="proxy-name"><span class="proxy-dot zpx"></span>zpx</span></td>
+          <td><span class="num">77.7K</span></td>
+          <td><span class="num">77 Gbit/s</span></td>
+          <td><span class="num">196K</span></td>
+        </tr>
+        <tr>
+          <td><span class="proxy-name"><span class="proxy-dot haproxy"></span>HAProxy</span></td>
+          <td><span class="num">72.9K</span></td>
+          <td><span class="num">65 Gbit/s</span></td>
+          <td><span class="na" aria-label="Not supported">-</span></td>
+        </tr>
+        <tr>
+          <td><span class="proxy-name"><span class="proxy-dot nginx"></span>nginx</span></td>
+          <td><span class="num fast">85.6K</span></td>
+          <td><span class="num">77 Gbit/s</span></td>
+          <td><span class="num">184K</span></td>
+        </tr>
+        <tr>
+          <td><span class="proxy-name"><span class="proxy-dot traefik"></span>Traefik</span></td>
+          <td><span class="num">64.8K</span></td>
+          <td><span class="num">114 Gbit/s</span></td>
+          <td><span class="num fast">209K</span></td>
+        </tr>
+        <tr>
+          <td><span class="proxy-name"><span class="proxy-dot envoy"></span>Envoy</span></td>
+          <td><span class="num">73.5K</span></td>
+          <td><span class="num fast">138 Gbit/s</span></td>
+          <td><span class="num">196K</span></td>
+        </tr>
+        <tr class="direct">
+          <td><span class="proxy-name"><span class="proxy-dot direct"></span>Direct</span></td>
+          <td><span class="num">107K</span></td>
+          <td><span class="num">263 Gbit/s</span></td>
+          <td><span class="num">261K</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="cmp-note">Here zpx leads nowhere outright. nginx opens the most connections, Envoy and Traefik move the most bytes on a long stream, Traefik answers the most UDP requests. zpx needs the least CPU per UDP datagram, and under a UDP flood it loses the fewest datagrams at 12 Gbit/s: 14%, against 21% for nginx, 27% for Envoy and 76% for Traefik. HAProxy's open-source edition has no UDP proxying. Method and CPU figures are in the <a href="docs/#tcp-and-udp-relay">documentation</a>.</p>
   </div>
 </section>
 
