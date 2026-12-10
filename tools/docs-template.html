@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zpx — Reverse Proxy</title>
+<meta name="description" content="A reverse proxy written in Zig. HTTP/2, kTLS offload, ACME, hot reload, Docker discovery.">
+<style>
+:root {
+  --bg: #0e1117;
+  --bg-card: #161b22;
+  --bg-code: #1c2129;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --accent: #f7a41d;
+  --accent-dim: #c8851a;
+  --link: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --purple: #bc8cff;
+  --cyan: #79c0ff;
+  --font-mono: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sidebar-w: 240px;
+  --content-max: 820px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Sidebar ── */
+
+nav {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  z-index: 10;
+}
+
+nav .logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+nav .tagline {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+
+nav ul { list-style: none; }
+
+nav ul li a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  margin: 0.1rem 0;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+
+nav ul li a:hover,
+nav ul li a.active {
+  color: var(--text);
+  background: var(--bg-card);
+  text-decoration: none;
+}
+
+nav .sep {
+  height: 1px;
+  background: var(--border);
+  margin: 0.75rem 0;
+}
+
+/* ── Main ── */
+
+main {
+  margin-left: var(--sidebar-w);
+  max-width: calc(var(--content-max) + 6rem);
+  padding: 2.5rem 3rem 4rem;
+}
+
+/* ── Hero ── */
+
+.hero {
+  text-align: center;
+  padding: 3rem 0 2.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.badges {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  background: var(--bg-card);
+  letter-spacing: 0.02em;
+}
+
+.badge.zig { color: var(--accent); border-color: var(--accent-dim); }
+.badge.h2 { color: var(--cyan); border-color: #2d5a8e; }
+.badge.tls { color: var(--purple); border-color: #6e4faa; }
+.badge.acme { color: var(--green); border-color: #2d6a3e; }
+
+/* ── Sections ── */
+
+section { margin-bottom: 3rem; }
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.75rem 0 0.6rem;
+}
+
+h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin: 1.25rem 0 0.4rem;
+}
+
+p { margin-bottom: 0.75rem; }
+
+ul, ol {
+  margin: 0.5rem 0 1rem 1.5rem;
+}
+
+li { margin-bottom: 0.3rem; }
+
+strong { color: var(--text); font-weight: 600; }
+
+/* ── Code ── */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-code);
+  padding: 0.15em 0.35em;
+  border-radius: 3px;
+  color: var(--cyan);
+}
+
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 0.75rem 0 1.25rem;
+  line-height: 1.5;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+/* syntax: comments */
+pre .c { color: var(--text-dim); }
+/* syntax: strings */
+pre .s { color: var(--green); }
+/* syntax: keywords / keys */
+pre .k { color: var(--purple); }
+/* syntax: values */
+pre .v { color: var(--cyan); }
+/* syntax: section headers */
+pre .h { color: var(--accent); font-weight: 600; }
+
+/* ── Tables ── */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+th {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+
+/* ── Mermaid diagrams ── */
+
+.mermaid {
+  margin: 1rem 0 1.5rem;
+  text-align: center;
+}
+
+/* ── Feature grid ── */
+
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.feat {
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.feat strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 0.2rem;
+}
+
+.feat span {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 900px) {
+  nav { display: none; }
+  main {
+    margin-left: 0;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+  .features { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2.2rem; }
+}
+
+/* ── Scrollbar ── */
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+/* ── Generated from the zpx README: quotes, notes, rules ── */
+
+blockquote { border-left: 3px solid var(--border); padding: 0.5rem 1rem; margin: 1rem 0; color: var(--text-dim); }
+blockquote.note { border-left-color: var(--link); }
+blockquote.important { border-left-color: var(--purple); }
+blockquote.warning, blockquote.caution { border-left-color: var(--red); }
+blockquote.tip { border-left-color: var(--green); }
+blockquote .alert-title { font-weight: 600; color: var(--text); margin-bottom: 0.25rem; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+table { display: block; overflow-x: auto; }
+h2 .anchor, h3 .anchor { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="../" class="logo" style="text-decoration:none">zpx</a>
+  <div class="tagline">Reverse proxy written in Zig</div>
+  <ul>
+{{NAV}}
+  </ul>
+</nav>
+
+<main>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>zpx</h1>
+  <p>A reverse proxy written in Zig.<br>
+  HTTP/2 frontends &middot; h2c multiplexed upstreams &middot; kTLS offload &middot; ACME &middot; hot reload &middot; Docker discovery &middot; TCP and UDP routers &middot; Kubernetes Gateway API</p>
+  <div class="badges">
+    <span class="badge zig">Zig {{ZIG}}</span>
+    <span class="badge h2">HTTP/2 + h2c</span>
+    <span class="badge tls">TLS 1.3 + kTLS</span>
+    <span class="badge acme">ACME</span>
+    <span class="badge">MIT License</span>
+  </div>
+</div>
+
+{{CONTENT}}
+
+<footer style="text-align:center; padding: 2rem 0; color: var(--text-dim); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 2rem;">
+  Built with <a href="https://ziglang.org" style="color: var(--accent);">Zig</a> &mdash; no garbage collector, no runtime, no compromises.
+</footer>
+
+</main>
+
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'dark',
+  themeVariables: {
+    darkMode: true,
+    background: '#0e1117',
+    primaryColor: '#1c2129',
+    primaryTextColor: '#e6edf3',
+    primaryBorderColor: '#30363d',
+    lineColor: '#8b949e',
+    fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif',
+    fontSize: '14px',
+  },
+});
+</script>
+
+<script>
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav ul li a');
+
+function updateActive() {
+  const scrollY = window.scrollY + 100;
+  let current = '';
+  for (const section of sections) {
+    if (section.offsetTop <= scrollY) current = section.id;
+  }
+  for (const link of navLinks) {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+  }
+}
+
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+</script>
+</body>
+</html>
